@@ -1,0 +1,66 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>My Applications</h2>
+
+<div class="stats-grid">
+    <div class="stat-card"><span class="stat-number">{{ stats.total }}</span><span class="stat-label">Total</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.applied }}</span><span class="stat-label">Applied</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.interview }}</span><span class="stat-label">Interview</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.offer }}</span><span class="stat-label">Offers</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.rejected }}</span><span class="stat-label">Rejected</span></div>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" placeholder="Search company, role, location..." value="{{ query }}">
+    <select name="status">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="type">
+        <option value="">All Types</option>
+        {% for value, label in type_choices %}
+            <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline">Reset</a>
+</form>
+
+{% if applications %}
+<table class="app-table">
+    <thead>
+        <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Applied On</th>
+            <th>Deadline</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.company_name }}</td>
+            <td>{{ app.role_title }}</td>
+            <td>{{ app.get_application_type_display }}</td>
+            <td><span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span></td>
+            <td>{{ app.application_date }}</td>
+            <td>{{ app.deadline|default:"—" }}</td>
+            <td class="actions">
+                <a href="{% url 'application_detail' app.pk %}">View</a>
+                <a href="{% url 'application_update' app.pk %}">Edit</a>
+                <a href="{% url 'application_delete' app.pk %}" class="text-danger">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-state">No applications found. <a href="{% url 'application_create' %}">Add your first one</a>.</p>
+{% endif %}
+{% endblock %}
